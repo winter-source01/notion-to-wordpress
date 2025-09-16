@@ -17,7 +17,7 @@ let wpAppPassword = '';
 let statusFilter = '게시 예정';
 
 // API 엔드포인트
-const NOTION_API_BASE_URL = 'https://api.notion.com/v1';
+const NOTION_API_BASE_URL = '-';
 
 // 통계 변수
 let totalPosts = 0;
@@ -565,4 +565,5 @@ window.debug = {
 };
 
 console.log('Notion to WordPress 자동 업로드 스크립트가 로드되었습니다.');
+
 console.log('디버깅을 위해 window.debug 객체를 사용할 수 있습니다.');
