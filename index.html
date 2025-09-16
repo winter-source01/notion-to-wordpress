@@ -1,0 +1,157 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Notion to WordPress 자동 업로드</title>
+    <link rel="stylesheet" href="style.css">
+    <!-- 마크다운 변환을 위한 marked.js 라이브러리 -->
+    <script src="https://cdn.jsdelivr.net/npm/marked/marked.min.js"></script>
+</head>
+<body>
+    <!-- 헤더 섹션 -->
+    <header class="header">
+        <div class="container">
+            <h1 class="app-title">Notion to WordPress 자동 업로드</h1>
+            <p class="app-description">Notion 데이터베이스의 글을 워드프레스에 자동으로 게시합니다</p>
+        </div>
+    </header>
+
+    <!-- 메인 콘텐츠 -->
+    <main class="main">
+        <div class="container">
+            <!-- 설정 입력 폼 -->
+            <section class="config-section">
+                <h2>설정 정보 입력</h2>
+                <form id="config-form" class="config-form">
+                    <!-- Notion 설정 -->
+                    <div class="form-group">
+                        <label for="notion-api-key">Notion API 키</label>
+                        <input 
+                            type="password" 
+                            id="notion-api-key" 
+                            placeholder="ntn_xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx"
+                            required
+                        >
+                        <small class="help-text">Notion 통합에서 생성한 API 키를 입력하세요</small>
+                    </div>
+
+                    <div class="form-group">
+                        <label for="notion-database-id">Notion 데이터베이스 ID</label>
+                        <input 
+                            type="text" 
+                            id="notion-database-id" 
+                            placeholder="12345678-1234-1234-1234-123456789abc"
+                            required
+                        >
+                        <small class="help-text">데이터베이스 URL에서 추출한 ID를 입력하세요</small>
+                    </div>
+
+                    <!-- WordPress 설정 -->
+                    <div class="form-group">
+                        <label for="wp-site-url">워드프레스 사이트 URL</label>
+                        <input 
+                            type="url" 
+                            id="wp-site-url" 
+                            placeholder="https://your-site.com"
+                            required
+                        >
+                        <small class="help-text">워드프레스 사이트의 전체 URL을 입력하세요</small>
+                    </div>
+
+                    <div class="form-group">
+                        <label for="wp-username">워드프레스 사용자명</label>
+                        <input 
+                            type="text" 
+                            id="wp-username" 
+                            placeholder="admin"
+                            required
+                        >
+                        <small class="help-text">워드프레스 관리자 사용자명을 입력하세요</small>
+                    </div>
+
+                    <div class="form-group">
+                        <label for="wp-app-password">애플리케이션 비밀번호</label>
+                        <input 
+                            type="password" 
+                            id="wp-app-password" 
+                            placeholder="xxxx xxxx xxxx xxxx xxxx xxxx"
+                            required
+                        >
+                        <small class="help-text">워드프레스에서 생성한 애플리케이션 비밀번호를 입력하세요</small>
+                    </div>
+
+                    <!-- 필터 설정 -->
+                    <div class="form-group">
+                        <label for="status-filter">게시 상태 필터</label>
+                        <select id="status-filter">
+                            <option value="게시 예정">게시 예정</option>
+                            <option value="Draft">Draft</option>
+                            <option value="Ready">Ready</option>
+                            <option value="all">모든 글</option>
+                        </select>
+                        <small class="help-text">업로드할 글의 상태를 선택하세요</small>
+                    </div>
+
+                    <!-- 버튼 영역 -->
+                    <div class="button-group">
+                        <button type="submit" id="start-upload" class="btn btn-primary">
+                            <span class="btn-text">업로드 시작</span>
+                            <span class="btn-spinner" style="display: none;">⏳</span>
+                        </button>
+                        <button type="button" id="test-connection" class="btn btn-secondary">
+                            연결 테스트
+                        </button>
+                        <button type="button" id="clear-log" class="btn btn-outline">
+                            로그 지우기
+                        </button>
+                    </div>
+                </form>
+            </section>
+
+            <!-- 진행 상황 로그 -->
+            <section class="log-section">
+                <h2>진행 상황</h2>
+                <div id="status-log" class="status-log">
+                    <div class="log-placeholder">
+                        <p>위의 설정을 입력하고 '업로드 시작' 버튼을 클릭하세요</p>
+                    </div>
+                </div>
+            </section>
+
+            <!-- 결과 요약 -->
+            <section class="summary-section" id="summary-section" style="display: none;">
+                <h2>업로드 결과</h2>
+                <div class="summary-stats">
+                    <div class="stat-item">
+                        <span class="stat-label">처리된 글</span>
+                        <span class="stat-value" id="total-posts">0</span>
+                    </div>
+                    <div class="stat-item">
+                        <span class="stat-label">성공</span>
+                        <span class="stat-value success" id="success-posts">0</span>
+                    </div>
+                    <div class="stat-item">
+                        <span class="stat-label">실패</span>
+                        <span class="stat-value error" id="failed-posts">0</span>
+                    </div>
+                </div>
+            </section>
+        </div>
+    </main>
+
+    <!-- 푸터 -->
+    <footer class="footer">
+        <div class="container">
+            <p>&copy; 2024 Notion to WordPress 자동 업로드. All rights reserved.</p>
+            <p class="security-note">
+                <strong>보안 주의:</strong> 이 앱은 브라우저에서 실행되므로 API 키가 노출될 수 있습니다. 
+                프로덕션 환경에서는 서버 사이드에서 처리하는 것을 권장합니다.
+            </p>
+        </div>
+    </footer>
+
+    <!-- JavaScript 파일 로드 -->
+    <script src="script.js"></script>
+</body>
+</html>
